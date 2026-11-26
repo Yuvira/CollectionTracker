@@ -2038,6 +2038,7 @@ namespace CollectionTracker {
 			public FontStyle style;
 			public Color? color;
 			public bool rightAlign;
+			public bool smallText;
 			public int id;
 		}
 
@@ -2060,14 +2061,14 @@ namespace CollectionTracker {
 			}
 
 			//Measure text
-			public override int GetWidth() => Utils.MeasureWidth(text, new Font(Utils.FONT_DEFAULT, settings.style));
+			public override int GetWidth() => Utils.MeasureWidth(text, new Font(settings.smallText ? Utils.FONT_SMALL : Utils.FONT_DEFAULT, settings.style));
 			public override bool IsRightAligned() => settings.rightAlign;
 
 			//Generate
 			public override Point GenerateControl(Detailpage parent, Panel panel, Point location, bool rightAlign = false) {
 
 				//Width
-				int width = Utils.MeasureWidth(text, new Font(Utils.FONT_DEFAULT, settings.style));
+				int width = GetWidth();
 
 				//Alignment
 				if (rightAlign)
@@ -2084,7 +2085,11 @@ namespace CollectionTracker {
 				}
 
 				//Generate label
-				Label label = Utils.GenerateLabel(new Rectangle(location, new Size(width, TEXT_HEIGHT)), text, new Font(Utils.FONT_DEFAULT, settings.style), settings.color);
+				Label label;
+				if (!settings.smallText)
+					label = Utils.GenerateLabel(new Rectangle(location, new Size(width, TEXT_HEIGHT)), text, new Font(Utils.FONT_DEFAULT, settings.style), settings.color);
+				else
+					label = Utils.GenerateLabel(new Rectangle(location.AddY(SMALLTEXT_Y_OFFSET), new Size(width, TEXT_HEIGHT_SMALL)), text, new Font(Utils.FONT_SMALL, settings.style), settings.color);
 
 				//Generate tips
 				if (settings.tooltip != null)
@@ -2286,6 +2291,10 @@ namespace CollectionTracker {
 					settings.rightAlign = false;
 				else if (splits[0].ToLower().Equals("ar"))
 					settings.rightAlign = true;
+				else if (splits[0].ToLower().Equals("small"))
+					settings.smallText = true;
+				else if (splits[0].ToLower().Equals("/small"))
+					settings.smallText = false;
 			}
 			else if (splits.Length == 2) {
 				if (splits[0].ToLower().Equals("c")) {

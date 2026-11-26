@@ -9,8 +9,9 @@ namespace CollectionTracker {
 
 		//Formatting constants
 		public const int TEXT_HEIGHT = 21;
+		public const int TEXT_HEIGHT_SMALL = 14;
+		public const int SMALLTEXT_Y_OFFSET = 6;
 		public const int UNDERLINE_OFFSET = 18;
-		public const int TEXT_MARGIN = 9;
 		public const int LINE_SPACING = 9;
 		public const int BLOCK_SPACING = 17;
 		public const int LEFT_PAD = 8;

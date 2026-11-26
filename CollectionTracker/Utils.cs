@@ -150,6 +150,7 @@ namespace CollectionTracker {
 
 		//Font style references
 		public static readonly Font FONT_DEFAULT = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+		public static readonly Font FONT_SMALL = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
 		public static readonly Font FONT_BOLD = new Font(FONT_DEFAULT, FontStyle.Bold);
 		public static readonly Font FONT_ITALIC = new Font(FONT_DEFAULT, FontStyle.Italic);
 		public static readonly Font FONT_UNDERLINE = new Font(FONT_DEFAULT, FontStyle.Underline);
@@ -217,6 +218,7 @@ namespace CollectionTracker {
 			{ Keys.L , "i" },
 			{ Keys.B , "b" },
 			{ Keys.U , "u" },
+			{ Keys.M , "small" },
 			{ Keys.O , "c|" },
 			{ Keys.R , "ct|" },
 			{ Keys.T , "tt|" },
@@ -527,7 +529,7 @@ namespace CollectionTracker {
 		public static int MeasureWidth(string str, Font font = null) {
 			if (font == null)
 				font = FONT_DEFAULT;
-			return TextRenderer.MeasureText(str.Replace("&", "&&"), font).Width - TrackerPage.TEXT_MARGIN;
+			return TextRenderer.MeasureText(str.Replace("&", "&&"), font).Width - (int)(font.Size * 0.75f);
 		}
 
 		//Get color from string
