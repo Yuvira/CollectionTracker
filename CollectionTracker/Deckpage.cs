@@ -169,6 +169,8 @@ namespace CollectionTracker {
 
 			//Change printing on mouse wheel
 			private void ChangePrinting(object sender, MouseEventArgs e) {
+				if ((Control.ModifierKeys & Keys.Shift) != Keys.Shift)
+					return;
 				List<Printing> prints = TrackerForm.Catalog.Printings.Where(p => p.Card == printing.Card).ToList();
 				if (prints.Count <= 1)
 					return;
@@ -182,8 +184,6 @@ namespace CollectionTracker {
 				printing = prints[(idx + prints.Count) % prints.Count];
 				UpdateImage();
 				Utils.TryLoadCardImage(parent.Parent.previewImage, path, TrackerForm.Catalog.Game);
-				if (e is HandledMouseEventArgs args)
-					args.Handled = true;
 			}
 
 		}
@@ -218,7 +218,7 @@ namespace CollectionTracker {
 		private CheckBox groupToggle;
 		private Button saveDeckButton;
 		private PictureBox previewImage;
-		private Panel layoutPanel;
+		private DeckPanel layoutPanel;
 		private TrackerPanel topLeft;
 
 		//Constructor
@@ -270,7 +270,7 @@ namespace CollectionTracker {
 			previewImage.Anchor = AnchorStyles.Top | AnchorStyles.Left;
 
 			//Panel
-			layoutPanel = Utils.GeneratePanel(new Rectangle(0, yPos, 0, panel.Height - (yPos + PANEL_MARGIN)));
+			layoutPanel = Utils.GenerateDeckPanel(new Rectangle(0, yPos, 0, panel.Height - (yPos + PANEL_MARGIN)));
 			layoutPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
 			layoutPanel.AutoScroll = true;
 

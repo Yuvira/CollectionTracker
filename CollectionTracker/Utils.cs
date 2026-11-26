@@ -91,6 +91,19 @@ namespace CollectionTracker {
 
 	}
 
+	//Deckpage panel that doesn't scroll on child focus or when shift is held
+	public class DeckPanel : Panel {
+		protected override Point ScrollToControl(Control control) { return this.AutoScrollPosition; }
+		protected override void OnMouseWheel(MouseEventArgs e) {
+			if ((ModifierKeys & Keys.Shift) == Keys.Shift) {
+				if (e is HandledMouseEventArgs args)
+					args.Handled = true;
+				return;
+			}
+			base.OnMouseWheel(e);
+		}
+	}
+
 	//Custom text underline class
 	public class DottedUnderline : Panel {
 
@@ -318,6 +331,16 @@ namespace CollectionTracker {
 			panel.Size = rect.Size;
 			if (useDefaultBorder)
 				panel.SetBorder(THEME.ForeColor, 1);
+			return panel;
+		}
+
+		//Panel generator
+		public static DeckPanel GenerateDeckPanel() => GenerateDeckPanel(Rectangle.Empty);
+		public static DeckPanel GenerateDeckPanel(Rectangle rect) {
+			DeckPanel panel = new DeckPanel();
+			panel.Location = rect.Location;
+			panel.Size = rect.Size;
+			panel.BorderStyle = BorderStyle.FixedSingle;
 			return panel;
 		}
 
