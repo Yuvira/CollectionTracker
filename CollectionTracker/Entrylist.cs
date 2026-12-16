@@ -127,16 +127,26 @@ namespace CollectionTracker {
 
 		//Move rows
 		public void MoveRow(ItemEntry entry, int move) {
+
+			//Get index of entry
 			if (!(entry is T entryT) || !entries.Contains(entryT))
 				return;
 			int i = entries.IndexOf(entryT);
 			if (i + move < 0 || i + move >= entries.Count)
 				return;
-			T entryT2 = entries[i + move];
-			entries[i + move] = entryT;
-			entries[i] = entryT2;
-			entryT.Panel.Location = entryT.Panel.Location.Add(0, (entryT2.Panel.Height + 5) * move);
-			entryT2.Panel.Location = entryT2.Panel.Location.Add(0, (entryT.Panel.Height + 5) * -move);
+
+			//Swap entry positions in order
+			int dir = 1;
+			if (move < 0)
+				dir = -1;
+			for (int idx = i; idx != i + move; idx += dir) {
+				T entryT2 = entries[idx + dir];
+				entries[idx + dir] = entryT;
+				entries[idx] = entryT2;
+				entryT.Panel.Location = entryT.Panel.Location.Add(0, (entryT2.Panel.Height + 5) * dir);
+				entryT2.Panel.Location = entryT2.Panel.Location.Add(0, (entryT.Panel.Height + 5) * -dir);
+			}
+
 		}
 
 		//Resize rows
