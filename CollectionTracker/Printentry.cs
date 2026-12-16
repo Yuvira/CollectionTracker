@@ -29,6 +29,7 @@ namespace CollectionTracker {
 		private Button addWatermarkButton;
 		private Button addMarkerButton;
 		private Button addIndicatorButton;
+		private Button addDisplayArtistButton;
 
 		//Static modified field identifiers
 		public static bool SetsAltered = true;
@@ -99,7 +100,7 @@ namespace CollectionTracker {
 			autoArtButton.Click += AutoArt;
 			listPanel.Controls.Add(autoArtButton);
 
-			//Fiel adders
+			//Field adders
 			addIndicatorButton = Utils.GenerateButton(new Rectangle(listPanel.Width - (100 + SCROLL_MARGIN), 105, 100, 30), "Indicator");
 			addIndicatorButton.Click += AddIndicator;
 			listPanel.Controls.Add(addIndicatorButton);
@@ -112,6 +113,9 @@ namespace CollectionTracker {
 			addEffectsButton = Utils.GenerateButton(new Rectangle(addWatermarkButton.Left - (100 + PANEL_MARGIN), 105, 100, 30), "Effects");
 			addEffectsButton.Click += AddEffects;
 			listPanel.Controls.Add(addEffectsButton);
+			addDisplayArtistButton = Utils.GenerateButton(new Rectangle(listPanel.Width - (100 + SCROLL_MARGIN), 140, 100, 30), "Disp Artist");
+			addDisplayArtistButton.Click += AddDisplayArtist;
+			listPanel.Controls.Add(addDisplayArtistButton);
 
 			//Resume
 			listPanel.ResumeLayout();
@@ -304,6 +308,7 @@ namespace CollectionTracker {
 			addMarkerButton.Location = pos.Add(addIndicatorButton.Left - (100 + PANEL_MARGIN), 35);
 			addWatermarkButton.Location = pos.Add(addMarkerButton.Left - (100 + PANEL_MARGIN), 35);
 			addEffectsButton.Location = pos.Add(addWatermarkButton.Left - (100 + PANEL_MARGIN), 35);
+			addDisplayArtistButton.Location = pos.Add(listPanel.Width - (100 + SCROLL_MARGIN), 70);
 			listPanel.ResumeLayout();
 		}
 
@@ -477,6 +482,53 @@ namespace CollectionTracker {
 		private void AddField(string field) {
 			if (!fields.Entries.Select(fe => fe.Field).Contains(field))
 				fields.AddRow(new FieldEntry(field, ""));
+		}
+
+		//Add and populate display artist field
+		private void AddDisplayArtist(object sender, EventArgs e) {
+
+			//Find artist field, return if it doesn't exist
+			int artIndex = -1;
+			for (int i = 0; i < fields.Entries.Count; ++i) {
+				if (fields.Entries[i].Field.Equals("artist")) {
+					artIndex = i;
+					break;
+				}
+			}
+			if (artIndex == -1)
+				return;
+
+			//Split artists if necessary and generate displayartist string
+			string displayArtist = "";
+			string artist = fields.Entries[artIndex].Value;
+			if (!artist.Contains(" // "))
+				displayArtist = "<s|a:" + artist + ">" + artist + "</s>";
+			else {
+				List<string> artists = Utils.SplitString(artist, " // ").ToList();
+				foreach (string art in artists) {
+					if (displayArtist.Length > 0)
+						displayArtist += " & ";
+					displayArtist += "<s|a:" + art + ">" + art + "</s>";
+				}
+			}
+
+			//Create displayartist entry and move adjacent to artist field
+			int dArtIndex = -1;
+			FieldEntry entry = null;
+			for (int i = 0; i < fields.Entries.Count; ++i) {
+				if (fields.Entries[i].Field.Equals("displayartist")) {
+					entry = fields.Entries[i];
+					dArtIndex = i;
+					break;
+				}
+			}
+			if (entry == null) {
+				entry = new FieldEntry("displayartist", displayArtist);
+				dArtIndex = fields.Entries.Count;
+				fields.AddRow(entry);
+			}
+			fields.MoveRow(entry, (artIndex + 1) - dArtIndex);
+
 		}
 
 		#region MTG
