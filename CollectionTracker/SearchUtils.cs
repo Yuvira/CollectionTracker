@@ -259,9 +259,11 @@ namespace CollectionTracker {
 					value += c;
 				}
 				ParseWhitespace();
-				c = searchQuery[queryIdx];
-				if (queryIdx < searchQuery.Length && c != '&' && c != '|' && c != ')')
-					throw new Exception($"Unexpected text after quoted value! [{searchQuery}:{queryIdx}]");
+				if (queryIdx < searchQuery.Length) {
+					c = searchQuery[queryIdx];
+					if (queryIdx < searchQuery.Length && c != '&' && c != '|' && c != ')')
+						throw new Exception($"Unexpected text after quoted value! [{searchQuery}:{queryIdx}]");
+				}
 				return value;
 			}
 
